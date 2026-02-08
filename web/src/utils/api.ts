@@ -24,6 +24,7 @@ import { env } from "@/src/env.mjs";
 import { showVersionUpdateToast } from "@/src/features/notifications/showVersionUpdateToast";
 import { type AppRouter } from "@/src/server/api/root";
 import { setUpSuperjson } from "@/src/utils/superjson";
+import { shouldSilenceError } from "@/src/utils/trpcErrorUtils";
 import { trpcErrorToast } from "@/src/utils/trpcErrorToast";
 
 setUpSuperjson();
@@ -159,19 +160,7 @@ const buildIdLink = (): TRPCLink<AppRouter> => () => {
   };
 };
 
-const shouldSilenceError = (
-  meta: Record<string, unknown>,
-  error: Error,
-): boolean => {
-  if (Array.isArray(meta?.silentHttpCodes)) {
-    return (
-      error instanceof TRPCClientError &&
-      meta.silentHttpCodes.includes(error.data.httpStatus)
-    );
-  }
-
-  return false;
-};
+// shouldSilenceError is imported from @/src/utils/trpcErrorUtils
 
 /** A set of type-safe react-query hooks for your tRPC API. */
 export const api = createTRPCNext<AppRouter>({
